@@ -36,7 +36,7 @@ Add practical, low-latency AI capabilities to DhakaStay (`my-server` on Render f
   - Edited `src/components/modules/Listings/ListingFilters.tsx`, `src/app/(dashboardLayout)/(ownerDashboardLayout)/owner/create-listing/page.tsx`, `src/types/listing.types.ts`.
 
 ### Environment Variables & Feature Flags
-- **Backend (`my-server`)**: `AI_ENABLED`, `AI_SMART_SEARCH_ENABLED`, `AI_LISTING_COPY_ENABLED`, `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GROQ_API_KEY`, `GROQ_MODEL` (default `llama-3.1-8b-instant`).
+- **Backend (`my-server`)**: `AI_ENABLED`, `AI_SMART_SEARCH_ENABLED`, `AI_LISTING_COPY_ENABLED`, `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GROQ_API_KEY`, `GROQ_MODEL` (default `openai/gpt-oss-120b`).
 - **Frontend (`dhakastay`)**: `NEXT_PUBLIC_AI_SMART_SEARCH`, `NEXT_PUBLIC_AI_LISTING_COPY`.
 
 ---
@@ -67,7 +67,7 @@ flowchart LR
 | Service | Free Tier Limits (No Credit Card) | Notes |
 |---|---|---|
 | **Google Gemini API** (AI Studio) | Flash / Flash-Lite: ~15–30 RPM, up to 1,500 RPD; `gemini-embedding-001`: ~100 RPM, ~1,000 RPD | Resets midnight PT; per-project quota; Google may use free-tier prompts to improve models (never send PII). |
-| **Groq Free Tier** | 10–30 RPM, 100–1,000 RPD, ~8K TPM, ~200K TPD (varies by model, e.g., `llama-3.1-8b-instant`) | Org-level pool; very low latency; ideal fallback. |
+| **Groq Free Tier** | `openai/gpt-oss-120b`: 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD | Org-level pool; uses `reasoning_effort: "low"` and `max_completion_tokens` for reasoning models; works with `llama-3.1-8b-instant` too. |
 | **OpenRouter `:free`** | 20 RPM, **50 RPD** without \$10 lifetime credits | Too low for primary traffic; keep only as optional tertiary fallback. |
 | **Supabase Free Tier** | 500 MB PostgreSQL storage, 500 MB RAM Nano compute, `pgvector` included | Projects pause after 7 days of inactivity. |
 

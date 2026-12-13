@@ -37,5 +37,5 @@ export const envVars = {
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
   GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   GROQ_API_KEY: process.env.GROQ_API_KEY || '',
-  GROQ_MODEL: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
+  GROQ_MODEL: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
 };

@@ -79,10 +79,35 @@ const callGeminiJson = async (req: LlmJsonRequest): Promise<unknown> => {
   return parseJsonSafe(text);
 };
 
+const isGroqReasoningModel = (model: string): boolean =>
+  model.startsWith('openai/gpt-oss');
+
 const callGroqJson = async (req: LlmJsonRequest): Promise<unknown> => {
   const apiKey = envVars.GROQ_API_KEY;
   if (!apiKey) {
     throw new Error('GROQ_API_KEY not configured');
+  }
+
+  const model = envVars.GROQ_MODEL;
+  const isReasoning = isGroqReasoningModel(model);
+
+  const payload: Record<string, unknown> = {
+    model,
+    temperature: req.temperature ?? 0.2,
+    response_format: { type: 'json_object' },
+    messages: [
+      { role: 'system', content: req.systemPrompt },
+      { role: 'user', content: req.userPrompt },
+    ],
+  };
+
+  if (isReasoning) {
+    // Low effort keeps latency and token usage low while leaving enough budget
+    // for both internal reasoning and the final JSON content.
+    payload.reasoning_effort = 'low';
+    payload.max_completion_tokens = Math.max(req.maxOutputTokens ?? 512, 1024);
+  } else {
+    payload.max_tokens = req.maxOutputTokens ?? 512;
   }
 
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -92,16 +117,7 @@ const callGroqJson = async (req: LlmJsonRequest): Promise<unknown> => {
       Authorization: `Bearer ${apiKey}`,
     },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    body: JSON.stringify({
-      model: envVars.GROQ_MODEL,
-      temperature: req.temperature ?? 0.2,
-      max_tokens: req.maxOutputTokens ?? 512,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: req.systemPrompt },
-        { role: 'user', content: req.userPrompt },
-      ],
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -109,11 +125,12 @@ const callGroqJson = async (req: LlmJsonRequest): Promise<unknown> => {
   }
 
   const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    choices?: Array<{ message?: { content?: string | null } }>;
   };
+  // Read ONLY message.content; ignore any reasoning field.
   const text = data.choices?.[0]?.message?.content;
-  if (!text) {
-    throw new Error('Empty response from Groq');
+  if (!text || !text.trim()) {
+    throw new Error('Empty content from Groq');
   }
 
   return parseJsonSafe(text);
