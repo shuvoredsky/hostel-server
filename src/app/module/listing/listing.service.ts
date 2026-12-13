@@ -86,7 +86,24 @@ const getAllListings = async (filters: IListingFilterPayload & { studentId?: str
   const pageSize = limit || 10;
   const skip = (pageNumber - 1) * pageSize;
 
- const where: any = {
+  const andConditions: any[] = [];
+  if (genderPreference) {
+    andConditions.push({
+      OR: [{ genderPreference }, { genderPreference: 'ANYONE' }],
+    });
+  }
+  if (search) {
+    andConditions.push({
+      OR: [
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+        { address: { contains: search, mode: 'insensitive' } },
+        { area: { contains: search, mode: 'insensitive' } },
+      ],
+    });
+  }
+
+  const where: any = {
     status: 'APPROVED',
     isDeleted: false,
     owner: { status: 'ACTIVE', isDeleted: false },
@@ -96,18 +113,8 @@ const getAllListings = async (filters: IListingFilterPayload & { studentId?: str
     ...(minPrice && { price: { gte: minPrice } }),
     ...(maxPrice && { price: { lte: maxPrice } }),
     ...(isAvailable !== undefined && { isAvailable }),
-    ...(genderPreference && {
-      OR: [{ genderPreference }, { genderPreference: 'ANYONE' }],
-    }),
     ...(hasDiscount && { studentDiscountPercent: { gt: 0 } }),
-    ...(search && {
-      OR: [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-        { address: { contains: search, mode: 'insensitive' } },
-        { area: { contains: search, mode: 'insensitive' } },
-      ],
-    }),
+    ...(andConditions.length > 0 && { AND: andConditions }),
   };
 
   const orderBy: any = sortBy
