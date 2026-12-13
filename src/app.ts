@@ -8,6 +8,7 @@ import router from './routes';
 import { requestLogger } from './app/middleware/requestLogger';
 
 const app: Application = express();
+app.set('trust proxy', 1);
 
 app.use(
   cors({

@@ -27,6 +27,15 @@ export const envVars = {
 
 
   SSLCOMMERZ_STORE_ID: process.env.SSLCOMMERZ_STORE_ID as string,
-SSLCOMMERZ_STORE_PASSWORD: process.env.SSLCOMMERZ_STORE_PASSWORD as string,
-SSLCOMMERZ_IS_LIVE: process.env.SSLCOMMERZ_IS_LIVE === 'true',
+  SSLCOMMERZ_STORE_PASSWORD: process.env.SSLCOMMERZ_STORE_PASSWORD as string,
+  SSLCOMMERZ_IS_LIVE: process.env.SSLCOMMERZ_IS_LIVE === 'true',
+
+  // AI (all optional — server boots normally if omitted)
+  AI_ENABLED: process.env.AI_ENABLED === 'true',
+  AI_SMART_SEARCH_ENABLED: process.env.AI_SMART_SEARCH_ENABLED === 'true',
+  AI_LISTING_COPY_ENABLED: process.env.AI_LISTING_COPY_ENABLED === 'true',
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
+  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+  GROQ_API_KEY: process.env.GROQ_API_KEY || '',
+  GROQ_MODEL: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
 };
